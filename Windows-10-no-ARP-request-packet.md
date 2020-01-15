@@ -28,3 +28,6 @@ ping -n 4 127.0.0.1>nul
 
 goto loop
 ```
+
+[[files/del_ARP_Cache.bat]]
+[[files/del_ARP_Cache.lnk]]
