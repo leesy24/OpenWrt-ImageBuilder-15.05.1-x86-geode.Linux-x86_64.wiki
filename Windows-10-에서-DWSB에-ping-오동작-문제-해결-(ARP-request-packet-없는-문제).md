@@ -49,9 +49,10 @@ REM Should run as administrator
 
 REM Delete ARP cache
 netsh interface ip delete arpcache>nul
+echo Deleting ARP cache...
 
-REM Delay 3seconds
-ping -n 4 127.0.0.1>nul
+REM Delay 10seconds
+ping -n 11 127.0.0.1>nul
 
 goto loop
 ```
