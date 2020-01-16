@@ -1,9 +1,30 @@
-Windows 10 에서 ping으로 DWSB 디바이스가 확인 되지 않는 문제를 검토한 결과 해당 IP에 대하여 ARP request를 브로드케스트하고 응답이 없으면 1분 넘게 다시 해당 IP에 대한 ARP request를 브로드케스트를 하지 않고 있음.
-이에 ARP cache time out 설정을 변겨해 보았으나 해결되지 않았고,
+Windows 10 에서 ping으로 DWSB 디바이스가 확인 되지 않는 문제를 검토한 결과 해당 IP에 대하여 ARP request를 브로드케스트하고 응답이 없으면 1초 간격으로 3회 DWSB 디바이스 MAC으로 ARP request를 재전송하고 응답이 없으면 1초 간격으로 3회 ARP request를 브로드케스트 재전송하고 응답이 없으면 1분 넘게 다시 해당 IP에 대한 ARP request를 브로드케스트를 하지 않고 있음.
+이에 ARP cache time out 설정을 변경해 보았으나 해결되지 않았고,
 해당 IP가 있는 네트워크의 NIC만 남겨두고 다른 NIC들을 "사용안함"으로 설정하면 해결된다.
-또는, APR cache를 지우는 아래의 명령을 관리자 권한으로 실행하면 이후 ARP request를 브로드케스트 된다.
+또는, ARP request를 재전송하는 시간을 1초에서 10초로 변경하는 아래의 명령을 관리자 권한으로 실행하면 재전송 간격이 늘어나 총 1분(10초 x 3회 + 10초 x 3회) 동안 ARP request가 전송된다.
 
-```netsh interface ip delete arpcache```
+```
+C:\WINDOWS\system32>C:\WINDOWS\system32>netsh interface ipv4 show interfaces
+색인     메트릭         MTU          상태                이름
+---  ----------  ----------  ------------  ---------------------------
+ 19          70        1500  disconnected  Wi-Fi
+  1          75  4294967295  connected     Loopback Pseudo-Interface 1
+  8          25        1500  disconnected  로컬 영역 연결* 3
+ 23          25        1500  connected     이더넷
+ 26          25        1500  disconnected  로컬 영역 연결* 4
+  5          25        1500  connected     VirtualBox Host-Only Network
+ 18          25        1500  connected     이더넷 2
+ 14          35        1500  connected     VMware Network Adapter VMnet1
+ 17          35        1500  connected     VMware Network Adapter VMnet8
+```
+위의 출력내용에서 DWSB 디바이스가 연결된 인터페이스의 색인 번호이 23을 아래 interface 다음에 입력한다.
+```
+C:\WINDOWS\system32>netsh interface ipv4 set interface 23 retransmittime=10000
+```
+
+또는, ARP cache를 지우는 아래의 명령을 관리자 권한으로 실행하면 이후 ARP request를 브로드케스트 된다.
+
+```C:\WINDOWS\system32>netsh interface ip delete arpcache```
 
 이를 주기적으로 실행하는 batch 파일은 다음과 같다. (관리자 권한으로 실행하여야한다.)
 
