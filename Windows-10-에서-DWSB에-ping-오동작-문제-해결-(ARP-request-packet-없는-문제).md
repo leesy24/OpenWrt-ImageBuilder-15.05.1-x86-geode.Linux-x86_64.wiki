@@ -1,4 +1,4 @@
-Windows 10 에서 ping으로 DWSB 디바이스가 확인 되지 않는 문제를 검토한 결과 해당 IP에 대하여 ARP request를 브로드케스트하고 응답이 없으면 1초 간격으로 3회 DWSB 디바이스 MAC으로 ARP request를 재전송하고 응답이 없으면 1초 간격으로 3회 ARP request를 브로드케스트 재전송하고 응답이 없으면 1분 넘게 다시 해당 IP에 대한 ARP request를 브로드케스트를 하지 않고 있음.
+Windows 10 에서 ping으로 DWBS 디바이이스 확이되고 있는 상태에서 DWBS를 reboot하거나 power off -> on하면 이후 ping으로 DWSB 디바이스가 확인 되지 않는 문제를 검토한 결과 해당 IP에 대하여 ARP request를 브로드케스트하고 응답이 없으면 1초 간격으로 3회 DWSB 디바이스 MAC으로 ARP request를 재전송하고 응답이 없으면 1초 간격으로 3회 ARP request를 브로드케스트 재전송하고 응답이 없으면 1분 넘게 다시 해당 IP에 대한 ARP request를 브로드케스트를 하지 않고 있음.
 
 이에 ARP cache time out 설정을 변경해 보았으나 해결되지 않았고,
 
@@ -54,13 +54,13 @@ REM Delete ARP cache
 netsh interface ip delete arpcache>nul
 echo Deleting ARP cache...
 
-REM Delay 10seconds
-ping -n 11 127.0.0.1>nul
+REM Delay 7 seconds
+ping -n 8 127.0.0.1>nul
 
 goto loop
 ```
 
-위의 내용을 아래의 링크에서 압축파일로 다운로드 받을 수 있다. (파일중 batch 파일을 관리자권한으로 실행하면 된다.)
+위의 내용을 아래의 링크에서 압축파일로 다운로드 받을 수 있다. (압축파일에 있는 batch 파일을 관리자 권한으로 실행하면 된다.)
 
 [del_ARP_Cache.zip](files/del_ARP_Cache.zip)
 
